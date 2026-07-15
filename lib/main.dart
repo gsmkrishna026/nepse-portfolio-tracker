@@ -1,14 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'screens/home_screen.dart';
+import 'screens/main_navigation.dart';
 
 void main() {
-  runApp(
-    const ProviderScope(
-      child: NepsePortfolioApp(),
-    ),
-  );
+  runApp(const ProviderScope(child: NepsePortfolioApp()));
 }
 
 class NepsePortfolioApp extends StatelessWidget {
@@ -19,11 +15,8 @@ class NepsePortfolioApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'NEPSE Portfolio Tracker',
-      theme: ThemeData(
-        useMaterial3: true,
-        colorSchemeSeed: Colors.blue,
-      ),
-      home: const HomeScreen(),
+      theme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.blue),
+      home: const MainNavigation(),
     );
   }
 }

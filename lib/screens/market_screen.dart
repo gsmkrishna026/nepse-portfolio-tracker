@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/market_summary_provider.dart';
+import '../providers/market_mover_provider.dart';
+import '../models/market_mover.dart';
 
 class MarketScreen extends ConsumerWidget {
   const MarketScreen({super.key});
@@ -10,93 +12,190 @@ class MarketScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final market = ref.watch(marketSummaryProvider);
 
+    final gainers = ref.watch(topGainersProvider);
+
+    final losers = ref.watch(topLosersProvider);
+
+    final traded = ref.watch(mostTradedProvider);
+
     return Scaffold(
       appBar: AppBar(title: const Text("NEPSE Market"), centerTitle: true),
 
-      body: market.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+      body: RefreshIndicator(
+        onRefresh: () async {
+          ref.invalidate(marketSummaryProvider);
 
-        error: (error, stack) => Center(child: Text(error.toString())),
+          ref.invalidate(topGainersProvider);
 
-        data: (summary) {
-          final positive = summary.change >= 0;
+          ref.invalidate(topLosersProvider);
 
-          return ListView(
-            padding: const EdgeInsets.all(16),
+          ref.invalidate(mostTradedProvider);
+        },
 
-            children: [
-              Card(
+        child: ListView(
+          padding: const EdgeInsets.all(12),
+
+          children: [
+            market.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+
+              error: (error, stack) => Card(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
 
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-
-                    children: [
-                      const Text(
-                        "NEPSE Index",
-
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-
-                      const SizedBox(height: 8),
-
-                      Text(
-                        summary.nepseIndex.toStringAsFixed(2),
-
-                        style: const TextStyle(
-                          fontSize: 32,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-
-                      Text(
-                        "${summary.change >= 0 ? '+' : ''}"
-                        "${summary.change.toStringAsFixed(2)} "
-                        "(${summary.changePercent.toStringAsFixed(2)}%)",
-
-                        style: TextStyle(
-                          color: positive ? Colors.green : Colors.red,
-
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
+                  child: Text(error.toString()),
                 ),
               ),
 
-              Card(
-                child: ListTile(
-                  title: const Text("Turnover"),
+              data: (summary) {
+                final positive = summary.change >= 0;
 
-                  trailing: Text(
-                    "Rs. "
-                    "${summary.turnover.toStringAsFixed(2)}",
+                return Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
 
-                    style: const TextStyle(fontWeight: FontWeight.bold),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+
+                      children: [
+                        const Text(
+                          "NEPSE Index",
+
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+
+                        const SizedBox(height: 8),
+
+                        Text(
+                          summary.nepseIndex.toStringAsFixed(2),
+
+                          style: const TextStyle(
+                            fontSize: 32,
+
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+
+                        Text(
+                          "${summary.change >= 0 ? '+' : ''}"
+                          "${summary.change.toStringAsFixed(2)} "
+                          "(${summary.changePercent.toStringAsFixed(2)}%)",
+
+                          style: TextStyle(
+                            color: positive ? Colors.green : Colors.red,
+
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+
+                        const Divider(),
+
+                        Text(
+                          "Turnover: Rs. "
+                          "${summary.turnover.toStringAsFixed(2)}",
+                        ),
+
+                        Text(
+                          "Volume: "
+                          "${summary.volume}",
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ),
+                );
+              },
+            ),
 
-              Card(
-                child: ListTile(
-                  title: const Text("Volume"),
+            _sectionTitle("🔥 Most Traded"),
 
-                  trailing: Text(
-                    summary.volume.toString(),
+            _moverList(traded),
 
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                ),
-              ),
-            ],
-          );
-        },
+            _sectionTitle("📈 Top Gainers"),
+
+            _moverList(gainers),
+
+            _sectionTitle("📉 Top Losers"),
+
+            _moverList(losers),
+          ],
+        ),
       ),
+    );
+  }
+
+  Widget _sectionTitle(String title) {
+    return Padding(
+      padding: const EdgeInsets.all(12),
+
+      child: Text(
+        title,
+
+        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+      ),
+    );
+  }
+
+  Widget _moverList(AsyncValue<List<MarketMover>> data) {
+    return data.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+
+      error: (error, stack) => Card(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+
+          child: Text(error.toString()),
+        ),
+      ),
+
+      data: (items) {
+        if (items.isEmpty) {
+          return const Card(
+            child: Padding(
+              padding: EdgeInsets.all(12),
+
+              child: Text("No data available"),
+            ),
+          );
+        }
+
+        return Column(
+          children: items.take(5).map((stock) {
+            final positive = stock.changePercent >= 0;
+
+            return Card(
+              child: ListTile(
+                title: Text(stock.symbol),
+
+                subtitle: Text(stock.companyName),
+
+                trailing: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+
+                  crossAxisAlignment: CrossAxisAlignment.end,
+
+                  children: [
+                    Text(stock.ltp.toStringAsFixed(2)),
+
+                    Text(
+                      "${stock.changePercent >= 0 ? '+' : ''}"
+                      "${stock.changePercent.toStringAsFixed(2)}%",
+
+                      style: TextStyle(
+                        color: positive ? Colors.green : Colors.red,
+
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }).toList(),
+        );
+      },
     );
   }
 }

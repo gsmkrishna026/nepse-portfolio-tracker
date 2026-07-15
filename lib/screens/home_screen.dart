@@ -5,6 +5,7 @@ import '../providers/live_portfolio_provider.dart';
 import '../providers/portfolio_provider.dart';
 import '../widgets/holding_card.dart';
 import '../widgets/portfolio_summary.dart';
+import '../widgets/performance_chart.dart';
 import 'add_holding_screen.dart';
 import 'edit_holding_screen.dart';
 
@@ -19,15 +20,19 @@ class HomeScreen extends ConsumerWidget {
   ) async {
     final confirm = await showDialog<bool>(
       context: context,
+
       builder: (context) {
         return AlertDialog(
           title: const Text("Delete Holding"),
+
           content: Text("Remove $symbol from portfolio?"),
+
           actions: [
             TextButton(
               onPressed: () {
                 Navigator.pop(context, false);
               },
+
               child: const Text("Cancel"),
             ),
 
@@ -35,6 +40,7 @@ class HomeScreen extends ConsumerWidget {
               onPressed: () {
                 Navigator.pop(context, true);
               },
+
               child: const Text("Delete"),
             ),
           ],
@@ -62,14 +68,17 @@ class HomeScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text("NEPSE Portfolio Tracker"),
+
         centerTitle: true,
       ),
 
       floatingActionButton: FloatingActionButton(
         child: const Icon(Icons.add),
+
         onPressed: () async {
           final result = await Navigator.push(
             context,
+
             MaterialPageRoute(builder: (_) => const AddHoldingScreen()),
           );
 
@@ -89,11 +98,25 @@ class HomeScreen extends ConsumerWidget {
             return const Center(
               child: Text(
                 "No holdings yet.\nTap + to add your first stock.",
+
                 textAlign: TextAlign.center,
+
                 style: TextStyle(fontSize: 18),
               ),
             );
           }
+
+          final investment = holdings.fold<double>(
+            0,
+
+            (sum, item) => sum + item.investment,
+          );
+
+          final currentValue = holdings.fold<double>(
+            0,
+
+            (sum, item) => sum + item.currentValue,
+          );
 
           return RefreshIndicator(
             onRefresh: () async {
@@ -106,6 +129,12 @@ class HomeScreen extends ConsumerWidget {
               children: [
                 PortfolioSummary(holdings: holdings),
 
+                PerformanceChart(
+                  investment: investment,
+
+                  currentValue: currentValue,
+                ),
+
                 ...holdings.asMap().entries.map((entry) {
                   final index = entry.key;
 
@@ -117,9 +146,11 @@ class HomeScreen extends ConsumerWidget {
                     onEdit: () async {
                       final result = await Navigator.push(
                         context,
+
                         MaterialPageRoute(
                           builder: (_) => EditHoldingScreen(
                             holding: liveHolding.holding,
+
                             index: index,
                           ),
                         ),
@@ -133,8 +164,11 @@ class HomeScreen extends ConsumerWidget {
                     onDelete: () {
                       _deleteHolding(
                         context,
+
                         ref,
+
                         index,
+
                         liveHolding.holding.symbol,
                       );
                     },

@@ -5,8 +5,14 @@ import '../providers/live_portfolio_provider.dart';
 class HoldingCard extends StatelessWidget {
   final LiveHolding liveHolding;
   final VoidCallback? onDelete;
+  final VoidCallback? onEdit;
 
-  const HoldingCard({super.key, required this.liveHolding, this.onDelete});
+  const HoldingCard({
+    super.key,
+    required this.liveHolding,
+    this.onDelete,
+    this.onEdit,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -17,17 +23,13 @@ class HoldingCard extends StatelessWidget {
 
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-
       child: Padding(
         padding: const EdgeInsets.all(16),
-
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-
           children: [
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-
               children: [
                 Text(
                   holding.symbol,
@@ -37,10 +39,18 @@ class HoldingCard extends StatelessWidget {
                   ),
                 ),
 
-                IconButton(
-                  icon: const Icon(Icons.delete, color: Colors.red),
+                Row(
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.edit, color: Colors.blue),
+                      onPressed: onEdit,
+                    ),
 
-                  onPressed: onDelete,
+                    IconButton(
+                      icon: const Icon(Icons.delete, color: Colors.red),
+                      onPressed: onDelete,
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -71,7 +81,6 @@ class HoldingCard extends StatelessWidget {
 
             Text(
               "Profit/Loss : Rs. ${profit.toStringAsFixed(2)}",
-
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 color: isProfit ? Colors.green : Colors.red,
@@ -80,7 +89,6 @@ class HoldingCard extends StatelessWidget {
 
             Text(
               "Return : ${liveHolding.returnPercentage.toStringAsFixed(2)}%",
-
               style: TextStyle(color: isProfit ? Colors.green : Colors.red),
             ),
           ],

@@ -6,6 +6,7 @@ import '../providers/portfolio_provider.dart';
 import '../widgets/holding_card.dart';
 import '../widgets/portfolio_summary.dart';
 import 'add_holding_screen.dart';
+import 'edit_holding_screen.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -21,15 +22,12 @@ class HomeScreen extends ConsumerWidget {
       builder: (context) {
         return AlertDialog(
           title: const Text("Delete Holding"),
-
           content: Text("Remove $symbol from portfolio?"),
-
           actions: [
             TextButton(
               onPressed: () {
                 Navigator.pop(context, false);
               },
-
               child: const Text("Cancel"),
             ),
 
@@ -37,7 +35,6 @@ class HomeScreen extends ConsumerWidget {
               onPressed: () {
                 Navigator.pop(context, true);
               },
-
               child: const Text("Delete"),
             ),
           ],
@@ -70,7 +67,6 @@ class HomeScreen extends ConsumerWidget {
 
       floatingActionButton: FloatingActionButton(
         child: const Icon(Icons.add),
-
         onPressed: () async {
           final result = await Navigator.push(
             context,
@@ -117,6 +113,22 @@ class HomeScreen extends ConsumerWidget {
 
                   return HoldingCard(
                     liveHolding: liveHolding,
+
+                    onEdit: () async {
+                      final result = await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => EditHoldingScreen(
+                            holding: liveHolding.holding,
+                            index: index,
+                          ),
+                        ),
+                      );
+
+                      if (result == true) {
+                        ref.invalidate(livePortfolioProvider);
+                      }
+                    },
 
                     onDelete: () {
                       _deleteHolding(

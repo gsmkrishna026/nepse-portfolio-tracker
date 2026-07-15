@@ -6,11 +6,7 @@ class HoldingCard extends StatelessWidget {
   final LiveHolding liveHolding;
   final VoidCallback? onDelete;
 
-  const HoldingCard({
-    super.key,
-    required this.liveHolding,
-    this.onDelete,
-  });
+  const HoldingCard({super.key, required this.liveHolding, this.onDelete});
 
   @override
   Widget build(BuildContext context) {
@@ -20,21 +16,18 @@ class HoldingCard extends StatelessWidget {
     final isProfit = profit >= 0;
 
     return Card(
-      margin: const EdgeInsets.symmetric(
-        horizontal: 12,
-        vertical: 6,
-      ),
-      elevation: 2,
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+
       child: Padding(
         padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment:
-          CrossAxisAlignment.start,
-          children: [
 
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+
+          children: [
             Row(
-              mainAxisAlignment:
-              MainAxisAlignment.spaceBetween,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+
               children: [
                 Text(
                   holding.symbol,
@@ -45,74 +38,50 @@ class HoldingCard extends StatelessWidget {
                 ),
 
                 IconButton(
-                  icon: const Icon(
-                    Icons.delete,
-                    color: Colors.red,
-                  ),
+                  icon: const Icon(Icons.delete, color: Colors.red),
+
                   onPressed: onDelete,
                 ),
               ],
             ),
 
-            Text(
-              holding.companyName,
-            ),
+            Text(holding.companyName),
 
             const Divider(),
 
-            Text(
-              "Quantity : ${holding.quantity}",
-            ),
+            Text("Quantity : ${holding.quantity}"),
+
+            Text("Buy Price : Rs. ${holding.buyPrice.toStringAsFixed(2)}"),
 
             Text(
-              "Buy Price : Rs. ${holding.buyPrice.toStringAsFixed(2)}",
-            ),
-
-            Text(
-              "LTP : Rs. ${
-                  liveHolding.stock?.ltp.toStringAsFixed(2)
-                      ?? "Loading"
-              }",
+              "LTP : Rs. ${liveHolding.stock?.ltp.toStringAsFixed(2) ?? "Loading"}",
             ),
 
             const SizedBox(height: 8),
 
             Text(
-              "Investment : Rs. ${
-                  liveHolding.investment.toStringAsFixed(2)
-              }",
+              "Investment : Rs. ${liveHolding.investment.toStringAsFixed(2)}",
             ),
 
             Text(
-              "Current Value : Rs. ${
-                  liveHolding.currentValue.toStringAsFixed(2)
-              }",
+              "Current Value : Rs. ${liveHolding.currentValue.toStringAsFixed(2)}",
             ),
 
             const SizedBox(height: 8),
 
             Text(
-              "Profit/Loss : Rs. ${
-                  profit.toStringAsFixed(2)
-              }",
+              "Profit/Loss : Rs. ${profit.toStringAsFixed(2)}",
+
               style: TextStyle(
                 fontWeight: FontWeight.bold,
-                color: isProfit
-                    ? Colors.green
-                    : Colors.red,
+                color: isProfit ? Colors.green : Colors.red,
               ),
             ),
 
             Text(
-              "Return : ${
-                  liveHolding.returnPercentage
-                      .toStringAsFixed(2)
-              }%",
-              style: TextStyle(
-                color: isProfit
-                    ? Colors.green
-                    : Colors.red,
-              ),
+              "Return : ${liveHolding.returnPercentage.toStringAsFixed(2)}%",
+
+              style: TextStyle(color: isProfit ? Colors.green : Colors.red),
             ),
           ],
         ),

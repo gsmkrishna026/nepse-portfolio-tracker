@@ -2,12 +2,61 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/live_portfolio_provider.dart';
+import '../providers/portfolio_provider.dart';
 import '../widgets/holding_card.dart';
 import '../widgets/portfolio_summary.dart';
 import 'add_holding_screen.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
+
+  Future<void> _deleteHolding(
+    BuildContext context,
+    WidgetRef ref,
+    int index,
+    String symbol,
+  ) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text("Delete Holding"),
+
+          content: Text("Remove $symbol from portfolio?"),
+
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context, false);
+              },
+
+              child: const Text("Cancel"),
+            ),
+
+            FilledButton(
+              onPressed: () {
+                Navigator.pop(context, true);
+              },
+
+              child: const Text("Delete"),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirm == true) {
+      await ref.read(portfolioProvider.notifier).removeHolding(index);
+
+      ref.invalidate(livePortfolioProvider);
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text("$symbol deleted")));
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -21,6 +70,7 @@ class HomeScreen extends ConsumerWidget {
 
       floatingActionButton: FloatingActionButton(
         child: const Icon(Icons.add),
+
         onPressed: () async {
           final result = await Navigator.push(
             context,
@@ -60,8 +110,23 @@ class HomeScreen extends ConsumerWidget {
               children: [
                 PortfolioSummary(holdings: holdings),
 
-                ...holdings.map((liveHolding) {
-                  return HoldingCard(liveHolding: liveHolding);
+                ...holdings.asMap().entries.map((entry) {
+                  final index = entry.key;
+
+                  final liveHolding = entry.value;
+
+                  return HoldingCard(
+                    liveHolding: liveHolding,
+
+                    onDelete: () {
+                      _deleteHolding(
+                        context,
+                        ref,
+                        index,
+                        liveHolding.holding.symbol,
+                      );
+                    },
+                  );
                 }),
               ],
             ),

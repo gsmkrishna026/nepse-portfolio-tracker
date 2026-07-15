@@ -1,71 +1,120 @@
 import 'package:flutter/material.dart';
 
-import '../models/holding.dart';
+import '../providers/live_portfolio_provider.dart';
 
 class HoldingCard extends StatelessWidget {
-  final Holding holding;
-  final VoidCallback? onTap;
+  final LiveHolding liveHolding;
   final VoidCallback? onDelete;
 
   const HoldingCard({
     super.key,
-    required this.holding,
-    this.onTap,
+    required this.liveHolding,
     this.onDelete,
   });
 
   @override
   Widget build(BuildContext context) {
+    final holding = liveHolding.holding;
+
+    final profit = liveHolding.profitLoss;
+    final isProfit = profit >= 0;
+
     return Card(
       margin: const EdgeInsets.symmetric(
         horizontal: 12,
         vertical: 6,
       ),
       elevation: 2,
-      child: ListTile(
-        onTap: onTap,
-
-        leading: CircleAvatar(
-          child: Text(
-            holding.symbol.substring(0, 1),
-          ),
-        ),
-
-        title: Text(
-          holding.symbol,
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 18,
-          ),
-        ),
-
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment:
+          CrossAxisAlignment.start,
           children: [
-            Text(holding.companyName),
 
-            const SizedBox(height: 4),
+            Row(
+              mainAxisAlignment:
+              MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  holding.symbol,
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
 
-            Text("Quantity : ${holding.quantity}"),
+                IconButton(
+                  icon: const Icon(
+                    Icons.delete,
+                    color: Colors.red,
+                  ),
+                  onPressed: onDelete,
+                ),
+              ],
+            ),
+
+            Text(
+              holding.companyName,
+            ),
+
+            const Divider(),
+
+            Text(
+              "Quantity : ${holding.quantity}",
+            ),
 
             Text(
               "Buy Price : Rs. ${holding.buyPrice.toStringAsFixed(2)}",
             ),
 
             Text(
-              "Investment : Rs. ${holding.investment.toStringAsFixed(2)}",
+              "LTP : Rs. ${
+                  liveHolding.stock?.ltp.toStringAsFixed(2)
+                      ?? "Loading"
+              }",
+            ),
+
+            const SizedBox(height: 8),
+
+            Text(
+              "Investment : Rs. ${
+                  liveHolding.investment.toStringAsFixed(2)
+              }",
+            ),
+
+            Text(
+              "Current Value : Rs. ${
+                  liveHolding.currentValue.toStringAsFixed(2)
+              }",
+            ),
+
+            const SizedBox(height: 8),
+
+            Text(
+              "Profit/Loss : Rs. ${
+                  profit.toStringAsFixed(2)
+              }",
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: isProfit
+                    ? Colors.green
+                    : Colors.red,
+              ),
+            ),
+
+            Text(
+              "Return : ${
+                  liveHolding.returnPercentage
+                      .toStringAsFixed(2)
+              }%",
+              style: TextStyle(
+                color: isProfit
+                    ? Colors.green
+                    : Colors.red,
+              ),
             ),
           ],
-        ),
-
-        trailing: onDelete == null
-            ? null
-            : IconButton(
-          icon: const Icon(
-            Icons.delete,
-            color: Colors.red,
-          ),
-          onPressed: onDelete,
         ),
       ),
     );

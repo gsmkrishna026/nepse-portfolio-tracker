@@ -2,27 +2,28 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
-import '../core/constants.dart';
 import '../models/stock_price.dart';
 
 class ApiService {
+  static const String baseUrl =
+      "https://nepsetty.kokomo.workers.dev/api/stock?symbol=";
+
   Future<StockPrice> fetchStockPrice(String symbol) async {
-    final uri = Uri.parse(
-      '${AppConstants.baseUrl}/stock?symbol=${symbol.toUpperCase()}',
+    final url = Uri.parse(
+      "$baseUrl${symbol.toUpperCase()}",
     );
 
-    final response = await http
-        .get(uri)
-        .timeout(AppConstants.timeout);
+    final response = await http.get(url);
 
     if (response.statusCode != 200) {
       throw Exception(
-        'Failed to load stock (${response.statusCode})',
+        "Failed to load stock data",
       );
     }
 
-    final json = jsonDecode(response.body);
+    final Map<String, dynamic> data =
+    jsonDecode(response.body);
 
-    return StockPrice.fromJson(json);
+    return StockPrice.fromJson(data);
   }
 }

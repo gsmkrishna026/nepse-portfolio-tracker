@@ -15,7 +15,6 @@ StateNotifierProvider<PortfolioNotifier, List<Holding>>(
   },
 );
 
-
 class PortfolioNotifier extends StateNotifier<List<Holding>> {
   final StorageService storage;
 
@@ -27,17 +26,40 @@ class PortfolioNotifier extends StateNotifier<List<Holding>> {
     state = await storage.loadHoldings();
   }
 
-
+  /// Add a holding.
+  /// If the symbol already exists, merge it using weighted average cost.
   Future<void> addHolding(Holding holding) async {
-    state = [
-      ...state,
-      holding,
-    ];
+    final index = state.indexWhere(
+          (h) => h.symbol.toUpperCase() == holding.symbol.toUpperCase(),
+    );
+
+    if (index != -1) {
+      final existing = state[index];
+
+      final totalQuantity = existing.quantity + holding.quantity;
+
+      final averageBuyPrice =
+          ((existing.quantity * existing.buyPrice) +
+              (holding.quantity * holding.buyPrice)) /
+              totalQuantity;
+
+      final updatedHolding = existing.copyWith(
+        quantity: totalQuantity,
+        buyPrice: averageBuyPrice,
+      );
+
+      final updated = [...state];
+      updated[index] = updatedHolding;
+
+      state = updated;
+    } else {
+      state = [...state, holding];
+    }
 
     await storage.saveHoldings(state);
   }
 
-
+  /// Edit an existing holding.
   Future<void> updateHolding(
       int index,
       Holding holding,
@@ -51,7 +73,7 @@ class PortfolioNotifier extends StateNotifier<List<Holding>> {
     await storage.saveHoldings(state);
   }
 
-
+  /// Delete a holding.
   Future<void> removeHolding(int index) async {
     final updated = [...state];
 
@@ -62,7 +84,7 @@ class PortfolioNotifier extends StateNotifier<List<Holding>> {
     await storage.saveHoldings(state);
   }
 
-
+  /// Clear all holdings.
   Future<void> clearPortfolio() async {
     state = [];
 

@@ -4,12 +4,23 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/market_summary_provider.dart';
 import '../providers/market_mover_provider.dart';
 import '../models/market_mover.dart';
+import '../models/watchlist_item.dart';
+import '../providers/watchlist_provider.dart';
+import 'stock_detail_screen.dart';
 
-class MarketScreen extends ConsumerWidget {
+class MarketScreen extends ConsumerStatefulWidget {
   const MarketScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MarketScreen> createState() =>
+      _MarketScreenState();
+}
+
+class _MarketScreenState
+    extends ConsumerState<MarketScreen> {
+
+  @override
+  Widget build(BuildContext context) {
     final market = ref.watch(marketSummaryProvider);
 
     final gainers = ref.watch(topGainersProvider);
@@ -166,28 +177,84 @@ class MarketScreen extends ConsumerWidget {
             final positive = stock.changePercent >= 0;
 
             return Card(
-              child: ListTile(
+              child: ListTile(onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => StockDetailScreen(
+                      symbol: stock.symbol,
+                    ),
+                  ),
+                );
+              },
                 title: Text(stock.symbol),
 
                 subtitle: Text(stock.companyName),
 
-                trailing: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-
-                  crossAxisAlignment: CrossAxisAlignment.end,
-
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(stock.ltp.toStringAsFixed(2)),
+                    Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(stock.ltp.toStringAsFixed(2)),
+                        Text(
+                          "${stock.changePercent >= 0 ? '+' : ''}${stock.changePercent.toStringAsFixed(2)}%",
+                          style: TextStyle(
+                            color: positive ? Colors.green : Colors.red,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
 
-                    Text(
-                      "${stock.changePercent >= 0 ? '+' : ''}"
-                      "${stock.changePercent.toStringAsFixed(2)}%",
+                    const SizedBox(width: 8),
 
-                      style: TextStyle(
-                        color: positive ? Colors.green : Colors.red,
-
-                        fontWeight: FontWeight.bold,
+                    IconButton(
+                      tooltip: "Add to Watchlist",
+                      icon: const Icon(
+                        Icons.star_border,
+                        color: Colors.amber,
                       ),
+                      onPressed: () async {
+                        final notifier =
+                        ref.read(watchlistProvider.notifier);
+
+                        final exists = ref
+                            .read(watchlistProvider)
+                            .any((e) => e.symbol == stock.symbol);
+
+                        if (exists) {
+                          if (!mounted) return;
+
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                "${stock.symbol} is already in Watchlist",
+                              ),
+                            ),
+                          );
+                          return;
+                        }
+
+                        await notifier.addWatchlistItem(
+                          WatchlistItem(
+                            symbol: stock.symbol,
+                            companyName: stock.companyName,
+                          ),
+                        );
+
+                        if (!mounted) return;
+
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              "${stock.symbol} added to Watchlist",
+                            ),
+                          ),
+                        );
+                      },
                     ),
                   ],
                 ),

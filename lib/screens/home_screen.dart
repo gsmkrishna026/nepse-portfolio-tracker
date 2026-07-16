@@ -12,6 +12,7 @@ import '../widgets/portfolio_summary.dart';
 import 'add_holding_screen.dart';
 import 'edit_holding_screen.dart';
 import '../widgets/portfolio_pie_chart.dart';
+import '../widgets/portfolio_insights.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -327,7 +328,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   holdings: filtered,
                 ),
 
-                const SizedBox(height: 20),
+                PortfolioInsights(
+                  holdings: filtered,
+                ),
+
+                const SizedBox(height: 8),
 
                 if (filtered.isEmpty)
                   Padding(

@@ -11,6 +11,7 @@ import '../widgets/portfolio_filter.dart';
 import '../widgets/portfolio_summary.dart';
 import 'add_holding_screen.dart';
 import 'edit_holding_screen.dart';
+import '../widgets/portfolio_pie_chart.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -320,6 +321,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     0.0,
                     (sum, item) => sum + item.currentValue,
                   ),
+                ),
+
+                PortfolioPieChart(
+                  holdings: filtered,
                 ),
 
                 const SizedBox(height: 20),

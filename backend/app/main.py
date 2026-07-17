@@ -2,6 +2,7 @@ from fastapi import FastAPI
 
 from app.config import APP_NAME, APP_VERSION
 from app.routers.stock import router as stock_router
+from app.routers.market import router as market_router
 
 app = FastAPI(
     title=APP_NAME,
@@ -27,3 +28,4 @@ async def health():
 
 
 app.include_router(stock_router)
+app.include_router(market_router)

@@ -2,34 +2,35 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../core/api_constants.dart';
 import '../models/market_mover.dart';
 
 class MarketMoverService {
-  static const String _baseUrl = "https://newweb.nepalstock.com.np/api/nots/";
-
   Future<List<MarketMover>> fetchTopGainers() async {
-    return _fetch("top-ten/gainer");
+    return _fetch("/top-gainers");
   }
 
   Future<List<MarketMover>> fetchTopLosers() async {
-    return _fetch("top-ten/loser");
+    return _fetch("/top-losers");
   }
 
   Future<List<MarketMover>> fetchMostTraded() async {
-    return _fetch("top-ten/trade-qty");
+    return _fetch("/most-traded");
   }
 
   Future<List<MarketMover>> _fetch(String endpoint) async {
-    final response = await http.get(Uri.parse("$_baseUrl$endpoint"));
+    final response = await http.get(
+      Uri.parse("${ApiConstants.baseUrl}$endpoint"),
+    );
 
     if (response.statusCode != 200) {
       throw Exception("Failed to load $endpoint");
     }
 
-    final decoded = jsonDecode(response.body);
+    final List<dynamic> data = jsonDecode(response.body);
 
-    final List data = decoded is List ? decoded : decoded['data'] ?? [];
-
-    return data.map((item) => MarketMover.fromJson(item)).toList();
+    return data
+        .map((item) => MarketMover.fromJson(item))
+        .toList();
   }
 }

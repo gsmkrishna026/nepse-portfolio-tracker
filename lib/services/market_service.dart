@@ -2,40 +2,21 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../core/api_constants.dart';
 import '../models/market_summary.dart';
 
-
 class MarketService {
-
-  static const String _url =
-      "https://newweb.nepalstock.com.np/api/nots/market-summary/";
-
-
   Future<MarketSummary> fetchMarketSummary() async {
-
-    final response =
-    await http.get(
-      Uri.parse(_url),
+    final response = await http.get(
+      Uri.parse("${ApiConstants.baseUrl}/market-summary"),
     );
-
 
     if (response.statusCode != 200) {
-
-      throw Exception(
-        "Failed to load market summary",
-      );
-
+      throw Exception("Failed to load market summary");
     }
 
+    final data = jsonDecode(response.body);
 
-    final data =
-    jsonDecode(
-      response.body,
-    );
-
-
-    return MarketSummary.fromJson(
-      data,
-    );
+    return MarketSummary.fromJson(data);
   }
 }
